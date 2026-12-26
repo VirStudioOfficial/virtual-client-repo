@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.virtualclient.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": ["GameRendererMixin", "SimpleOptionMixin", "InGameHudMixin", "PlayerSkinMixin", "MainMenuMixin", "LastViewMixin", "GameOptionsMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

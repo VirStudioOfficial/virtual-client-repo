@@ -1,0 +1,46 @@
+name: build
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.20.1', '1.21.1']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10'
+      - name: Build
+        working-directory: ${{ matrix.mc }}
+        run: |
+          extra=""
+          if [ "$GITHUB_REF_TYPE" = tag ]; then extra="-Pmod_version=${GITHUB_REF_NAME#v}"; fi
+          gradle build --no-daemon --stacktrace $extra
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jar-${{ matrix.mc }}
+          path: ${{ matrix.mc }}/build/libs/*.jar
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: jars
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" jars/*.jar --repo "$GITHUB_REPOSITORY" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "virtualclient",
+  "version": "${version}",
+  "name": "Virtual Client",
+  "description": "In-game client menu (Right Shift) with HUD and quality-of-life modules.",
+  "environment": "client",
+  "custom": { "virtualclient:repo": "${repo}" },
+  "entrypoints": { "client": ["dev.virtualclient.VirtualClient"] },
+  "mixins": ["virtualclient.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
